@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercury Payroll — Company Onboarding</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06080F;--bg2:#0C1018;--bg3:#111820;--surface:#182030;--surface2:#1E2A40;
+  --emerald:#10B981;--emerald2:#34D399;--blue:#3B82F6;--violet:#8B5CF6;--amber:#F59E0B;--red:#EF4444;
+  --text:#E8F8F0;--text2:#9EC8B0;--text3:#4A7A60;
+  --border:rgba(16,185,129,0.15);--border2:rgba(16,185,129,0.35);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+/* Left sidebar */
+.left{background:var(--bg2);border-right:1px solid var(--border);padding:28px 20px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.brand-mark{width:34px;height:34px;background:linear-gradient(135deg,#10B981,#34D399);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:#06080F}
+.brand-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text)}
+.brand-sub{font-size:10px;color:var(--text3)}
+.onboard-steps{display:flex;flex-direction:column;gap:6px}
+.os{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;cursor:pointer;transition:all .2s}
+.os.active{background:rgba(16,185,129,.1);border:1px solid var(--border2)}
+.os.done{opacity:.7}
+.os-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0;transition:all .3s}
+.os-num.active{background:linear-gradient(135deg,#10B981,#34D399);color:#06080F}
+.os-num.done{background:rgba(16,185,129,.2);color:var(--emerald2)}
+.os-num.pending{background:var(--surface2);color:var(--text3)}
+.os-info p{font-size:12px;font-weight:600;color:var(--text);line-height:1.2}
+.os-info span{font-size:10px;color:var(--text3)}
+.left-foot{margin-top:auto;background:var(--surface);border-radius:10px;padding:12px}
+.left-foot p{font-size:11px;color:var(--text2);margin-bottom:6px}
+.prog-bar{height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,#10B981,#34D399);border-radius:3px;transition:width .4s}
+.left-foot span{font-size:10px;color:var(--text3);margin-top:4px;display:block}
+/* Right content */
+.right{padding:28px 32px;overflow-y:auto}
+.step-header{margin-bottom:24px}
+.step-header h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text)}
+.step-header p{font-size:13px;color:var(--text3);margin-top:4px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:14px}
+.card-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:14px;color:var(--emerald2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:0}
+.form-group.full{grid-column:1/-1}
+.form-group label{display:block;font-size:10px;font-weight:600;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--emerald)}
+.form-group select option{background:var(--bg2)}
+.form-group textarea{resize:vertical;min-height:70px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.b-green{background:rgba(16,185,129,.15);color:#34D399;border:1px solid rgba(16,185,129,.3)}
+.b-amber{background:rgba(245,158,11,.15);color:#FCD34D;border:1px solid rgba(245,158,11,.3)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-info p{font-size:12px;font-weight:500;color:var(--text)}
+.toggle-info span{font-size:11px;color:var(--text3)}
+.toggle{width:38px;height:20px;background:var(--surface2);border-radius:20px;cursor:pointer;transition:background .2s;flex-shrink:0;position:relative}
+.toggle.on{background:var(--emerald)}
+.toggle::after{content:'';width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left .2s}
+.toggle.on::after{left:20px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.plan-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .2s;text-align:center}
+.plan-card:hover,.plan-card.selected{border-color:var(--emerald);background:rgba(16,185,129,.06)}
+.plan-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px}
+.plan-price{font-size:16px;font-weight:700;color:var(--emerald2);font-family:'Syne',sans-serif}
+.plan-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.plan-feats{text-align:left;margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.pf{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dept-chip{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px}
+.dept-chip button{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;transition:color .2s}
+.dept-chip button:hover{color:var(--red)}
+.add-dept{display:flex;gap:8px}
+.add-dept input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;outline:none;font-family:'DM Sans',sans-serif}
+.add-dept input:focus{border-color:var(--emerald)}
+.add-dept button{padding:8px 14px;background:linear-gradient(135deg,#10B981,#34D399);border:none;border-radius:8px;color:#06080F;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif}
+.allow-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.allow-row:last-child{border-bottom:none}
+.allow-row label{font-size:12px;color:var(--text)}
+.allow-row .input-unit{display:flex;align-items:center;gap:6px}
+.allow-row input[type=number]{width:100px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--text);font-size:12px;outline:none;text-align:right;font-family:'DM Sans',sans-serif}
+.allow-row input:focus{border-color:var(--emerald)}
+.allow-row .unit{font-size:11px;color:var(--text3)}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.btn{padding:9px 20px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .2s}
+.btn-green{background:linear-gradient(135deg,#10B981,#34D399);color:#06080F}
+.btn-green:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,185,129,.3)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{background:var(--surface)}
+.success-screen{text-align:center;padding:32px 20px}
+.success-icon{font-size:56px;margin-bottom:16px;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}
+.success-screen h2{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:var(--emerald2);margin-bottom:8px}
+.success-screen p{font-size:13px;color:var(--text3);line-height:1.7;max-width:420px;margin:0 auto 24px}
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:500px;margin:0 auto 20px}
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s}
+.qa:hover{border-color:var(--border2);background:rgba(16,185,129,.06)}
+.qa-icon{font-size:22px;margin-bottom:6px}
+.qa-label{font-size:11px;font-weight:600;color:var(--text)}
+.info-box{background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--emerald2);margin-top:10px;line-height:1.6}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<!-- Left Sidebar -->
+<aside class="left">
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div><div class="brand-name">Mercury Payroll</div><div class="brand-sub">Company Setup</div></div>
+  </div>
+  <div class="onboard-steps">
+    <div class="os active" id="os1" onclick="goStep(1)">
+      <div class="os-num active" id="on1">1</div>
+      <div class="os-info"><p>Company profile</p><span>Basic info &amp; registration</span></div>
+    </div>
+    <div class="os" id="os2" onclick="goStep(2)">
+      <div class="os-num pending" id="on2">2</div>
+      <div class="os-info"><p>Plan selection</p><span>Choose subscription</span></div>
+    </div>
+    <div class="os" id="os3" onclick="goStep(3)">
+      <div class="os-num pending" id="on3">3</div>
+      <div class="os-info"><p>Departments</p><span>Set up org structure</span></div>
+    </div>
+    <div class="os" id="os4" onclick="goStep(4)">
+      <div class="os-num pending" id="on4">4</div>
+      <div class="os-info"><p>Pay structure</p><span>Allowances &amp; salary rules</span></div>
+    </div>
+    <div class="os" id="os5" onclick="goStep(5)">
+      <div class="os-num pending" id="on5">5</div>
+      <div class="os-info"><p>Compliance setup</p><span>SSF, TDS, PF settings</span></div>
+    </div>
+    <div class="os" id="os6" onclick="goStep(6)">
+      <div class="os-num pending" id="on6">6</div>
+      <div class="os-info"><p>Admin account</p><span>First user &amp; access</span></div>
+    </div>
+    <div class="os" id="os7" onclick="goStep(7)">
+      <div class="os-num pending" id="on7">✓</div>
+      <div class="os-info"><p>All done!</p><span>Launch your workspace</span></div>
+    </div>
+  </div>
+  <div class="left-foot">
+    <p>Setup progress</p>
+    <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:14%"></div></div>
+    <span id="prog-label">Step 1 of 7</span>
+  </div>
+</aside>
+
+<!-- Right Content -->
+<div class="right">
+
+  <!-- Step 1: Company Profile -->
+  <div class="panel active" id="step1">
+    <div class="step-header"><h2>Company profile</h2><p>Enter your company's basic information and registration details.</p></div>
+    <div class="card">
+      <div class="card-title">Basic information</div>
+      <div class="form-grid">
+        <div class="form-group full"><label>Company name</label><input type="text" value="TechCo Nepal Pvt. Ltd." placeholder="Registered company name"></div>
+        <div class="form-group"><label>Company type</label>
+          <select><option>Private Limited (Pvt. Ltd.)</option><option>Public Limited</option><option>Partnership</option><option>Sole Proprietorship</option><option>NGO / INGO</option></select>
+        </div>
+        <div class="form-group"><label>Industry</label>
+          <select><option>Information Technology</option><option>Finance &amp; Banking</option><option>Manufacturing</option><option>Trading</option><option>Education</option><option>Healthcare</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>PAN number</label><input type="text" value="605-382-774" placeholder="9-digit PAN"></div>
+        <div class="form-group"><label>Company registration no.</label><input type="text" placeholder="OCR/DOI registration number"></div>
+        <div class="form-group full"><label>Registered address</label><input type="text" value="Thapathali, Kathmandu, Bagmati Province" placeholder="Full registered address"></div>
+        <div class="form-group"><label>Province</label>
+          <select><option>Bagmati Province</option><option>Madhesh Province</option><option>Koshi Province</option><option>Gandaki Province</option><option>Lumbini Province</option><option>Karnali Province</option><option>Sudurpashchim Province</option></select>
+        </div>
+        <div class="form-group"><label>Established year (BS)</label><input type="text" placeholder="e.g. 2072"></div>
+        <div class="form-group"><label>Company email</label><input type="email" placeholder="info@company.com.np"></div>
+        <div class="form-group"><label>Company phone</label><input type="text" placeholder="+977-01-XXXXXXX"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Fiscal year settings</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Current fiscal year</label>
+          <select><option>2081/82 (Shrawan 2081 – Ashadh 2082)</option><option>2080/81</option></select>
+        </div>
+        <div class="form-group"><label>Salary cycle</label>
+          <select><option>Monthly (1st – Last day)</option><option>Monthly (custom dates)</option><option>Bi-monthly</option></select>
+        </div>
+        <div class="form-group"><label>Payroll currency</label><select><option>NPR — Nepalese Rupee</option></select></div>
+        <div class="form-group"><label>Working days/week</label>
+          <select><option>5 days (Sun–Thu)</option><option>6 days (Sun–Fri)</option><option>Custom</option></select>
+        </div>
+        <div class="form-group"><label>Office start time</label><input type="text" value="09:00 AM"></div>
+        <div class="form-group"><label>Office end time</label><input type="text" value="06:00 PM"></div>
+      </div>
+    </div>
+    <div class="nav-row"><div></div><button class="btn btn-green" onclick="goStep(2)">Next: Plan selection →</button></div>
+  </div>
+
+  <!-- Step 2: Plan -->
+  <div class="panel" id="step2">
+    <div class="step-header"><h2>Choose your plan</h2><p>Select the plan that fits your company size. You can upgrade anytime.</p></div>
+    <div class="plan-grid">
+      <div class="plan-card" id="plan-starter" onclick="selectPlan('starter')">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">NRs 2,999<span style="font-size:11px;color:var(--text3)">/mo</span></div>
+        <div class="plan-sub">Up to 50 employees</div>
+        <div class="plan-feats">
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Payslip generation</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>TDS calculation</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>SSF &amp; PF reports</div>
+          <div class="pf"><span style="color:var(--text3)">✗</span>Annual TDS report</div>
+          <div class="pf"><span style="color:var(--text3)">✗</span>Biometric import</div>
+        </div>
+      </div>
+      <div class="plan-card selected" id="plan-pro" onclick="selectPlan('pro')">
+        <div style="display:flex;justify-content:center;margin-bottom:6px"><span class="badge b-green">Recommended</span></div>
+        <div class="plan-name">Professional</div>
+        <div class="plan-price">NRs 7,999<span style="font-size:11px;color:var(--text3)">/mo</span></div>
+        <div class="plan-sub">Up to 500 employees</div>
+        <div class="plan-feats">
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Everything in Starter</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Annual TDS (Kha 7)</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>CIT calculation</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Biometric import</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Bank transfer file</div>
+        </div>
+      </div>
+      <div class="plan-card" id="plan-ent" onclick="selectPlan('ent')">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price">NRs 24,999<span style="font-size:11px;color:var(--text3)">/mo</span></div>
+        <div class="plan-sub">Unlimited employees</div>
+        <div class="plan-feats">
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Everything in Pro</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Multi-company mgmt</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>White-label branding</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>API access</div>
+          <div class="pf"><span style="color:var(--emerald)">✓</span>Dedicated support</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Trial &amp; billing</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Start with</label>
+          <select><option>30-day free trial (no credit card)</option><option>Paid plan immediately</option></select>
+        </div>
+        <div class="form-group"><label>Billing cycle</label>
+          <select><option>Monthly</option><option>Annual (save 15%)</option></select>
+        </div>
+      </div>
+      <div class="info-box">💡 Your 30-day free trial includes full access to all Pro features. No credit card required to start.</div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goStep(1)">← Back</button><button class="btn btn-green" onclick="goStep(3)">Next: Departments →</button></div>
+  </div>
+
+  <!-- Step 3: Departments -->
+  <div class="panel" id="step3">
+    <div class="step-header"><h2>Department structure</h2><p>Add your company's departments and set up the org chart.</p></div>
+    <div class="card">
+      <div class="card-title">Departments</div>
+      <div class="dept-grid" id="dept-grid">
+        <div class="dept-chip"><span>Technology</span><button onclick="removeDept(this)">×</button></div>
+        <div class="dept-chip"><span>Finance &amp; Accounts</span><button onclick="removeDept(this)">×</button></div>
+        <div class="dept-chip"><span>Human Resources</span><button onclick="removeDept(this)">×</button></div>
+        <div class="dept-chip"><span>Operations</span><button onclick="removeDept(this)">×</button></div>
+        <div class="dept-chip"><span>Sales &amp; Marketing</span><button onclick="removeDept(this)">×</button></div>
+        <div class="dept-chip"><span>Administration</span><button onclick="removeDept(this)">×</button></div>
+      </div>
+      <div class="add-dept">
+        <input type="text" id="new-dept" placeholder="Add new department..." onkeydown="if(event.key==='Enter')addDept()">
+        <button onclick="addDept()">+ Add</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Designation levels</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Designation system</label><select><option>Grade-based (L1–L8)</option><option>Title-based (Jr/Sr/Lead/Manager)</option><option>Custom</option></select></div>
+        <div class="form-group"><label>Default working hours/day</label><input type="number" value="8" min="4" max="12"></div>
+        <div class="form-group"><label>Overtime threshold (hrs/day)</label><input type="number" value="8" min="4" max="12"></div>
+        <div class="form-group"><label>Grace period (minutes)</label><input type="number" value="15" min="0" max="60"></div>
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goStep(2)">← Back</button><button class="btn btn-green" onclick="goStep(4)">Next: Pay structure →</button></div>
+  </div>
+
+  <!-- Step 4: Pay Structure -->
+  <div class="panel" id="step4">
+    <div class="step-header"><h2>Pay structure &amp; allowances</h2><p>Define salary components, allowances, and deduction rules.</p></div>
+    <div class="card">
+      <div class="card-title">Salary components (% of basic)</div>
+      <div class="allow-row"><label>Dearness Allowance (DA)</label><div class="input-unit"><input type="number" value="12" min="0" max="100"><span class="unit">%</span></div></div>
+      <div class="allow-row"><label>House Rent Allowance (HRA)</label><div class="input-unit"><input type="number" value="8" min="0" max="100"><span class="unit">%</span></div></div>
+      <div class="allow-row"><label>Medical Allowance (fixed/month)</label><div class="input-unit"><input type="number" value="2500"><span class="unit">NRs</span></div></div>
+      <div class="allow-row"><label>Transport Allowance (fixed/month)</label><div class="input-unit"><input type="number" value="2000"><span class="unit">NRs</span></div></div>
+      <div class="allow-row"><label>Festival bonus (months of basic)</label><div class="input-unit"><input type="number" value="1" min="0" max="3"><span class="unit">month(s)</span></div></div>
+      <div class="allow-row"><label>Overtime rate (× basic per hour)</label><div class="input-unit"><input type="number" value="1.5" step="0.5"><span class="unit">×</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Late &amp; absence deductions</div>
+      <div class="toggle-row"><div class="toggle-info"><p>Deduct salary for late arrivals</p><span>After grace period expires</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Deduct for unapproved absences</p><span>Per working day deduction from salary</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Allow leave encashment</p><span>Pay out unused annual leave balance</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Enable overtime pay</p><span>Calculate OT based on rate set above</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goStep(3)">← Back</button><button class="btn btn-green" onclick="goStep(5)">Next: Compliance →</button></div>
+  </div>
+
+  <!-- Step 5: Compliance -->
+  <div class="panel" id="step5">
+    <div class="step-header"><h2>Compliance &amp; statutory setup</h2><p>Configure Nepal-specific tax and social security settings.</p></div>
+    <div class="card">
+      <div class="card-title">SSF (Social Security Fund)</div>
+      <div class="toggle-row"><div class="toggle-info"><p>Enable SSF for all employees</p><span>Employer 20% + Employee 11% of basic salary</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="form-group"><label>SSF employer code</label><input type="text" placeholder="SSF employer registration no."></div>
+        <div class="form-group"><label>SSF deposit date</label><select><option>15th of next month</option><option>Last day of month</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">PF (Provident Fund)</div>
+      <div class="toggle-row"><div class="toggle-info"><p>Enable PF for non-SSF employees</p><span>Employer 10% + Employee 10% of basic salary</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Allow PF loan deduction</p><span>Deduct PF loan repayments from salary</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">TDS configuration</div>
+      <div class="form-grid">
+        <div class="form-group"><label>TDS filing frequency</label><select><option>Monthly (recommended)</option><option>Quarterly</option></select></div>
+        <div class="form-group"><label>TDS deposit deadline</label><select><option>25th of next month (IRD standard)</option><option>Last day of month</option></select></div>
+        <div class="form-group"><label>Female concession</label><select><option>Auto-apply 2% concession</option><option>Manual per employee</option></select></div>
+        <div class="form-group"><label>Assessment type</label><select><option>Individual (default)</option><option>Couple (joint assessment)</option><option>Per employee setting</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Leave policy (Nepal Labour Act 2074)</div>
+      <div class="allow-row"><label>Annual leave (days/year)</label><div class="input-unit"><input type="number" value="18"><span class="unit">days</span></div></div>
+      <div class="allow-row"><label>Sick leave (days/year)</label><div class="input-unit"><input type="number" value="12"><span class="unit">days</span></div></div>
+      <div class="allow-row"><label>Maternity leave (days)</label><div class="input-unit"><input type="number" value="98"><span class="unit">days</span></div></div>
+      <div class="allow-row"><label>Paternity leave (days)</label><div class="input-unit"><input type="number" value="15"><span class="unit">days</span></div></div>
+      <div class="allow-row"><label>Public holidays pre-loaded</label><div><span class="badge b-green">✓ Nepal 2082 calendar loaded</span></div></div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goStep(4)">← Back</button><button class="btn btn-green" onclick="goStep(6)">Next: Admin account →</button></div>
+  </div>
+
+  <!-- Step 6: Admin Account -->
+  <div class="panel" id="step6">
+    <div class="step-header"><h2>Admin account setup</h2><p>Create the first user who will manage this company's payroll.</p></div>
+    <div class="card">
+      <div class="card-title">Primary administrator</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Full name</label><input type="text" placeholder="Admin's full name"></div>
+        <div class="form-group"><label>Designation</label><input type="text" placeholder="e.g. HR Manager, CFO"></div>
+        <div class="form-group"><label>Email address</label><input type="email" placeholder="admin@company.com.np"></div>
+        <div class="form-group"><label>Mobile number</label><input type="tel" placeholder="+977-98XXXXXXXX"></div>
+        <div class="form-group"><label>Password</label><input type="password" placeholder="Min 8 characters"></div>
+        <div class="form-group"><label>Confirm password</label><input type="password" placeholder="Repeat password"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Additional user roles</div>
+      <div class="toggle-row"><div class="toggle-info"><p>Invite HR manager</p><span>Can manage employees &amp; attendance</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Invite finance manager</p><span>Can run payroll &amp; view reports</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Enable employee self-service</p><span>Employees can view payslips online</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row"><div class="toggle-info"><p>Two-factor authentication (2FA)</p><span>Require OTP on every login</span></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="nav-row"><button class="btn btn-outline" onclick="goStep(5)">← Back</button><button class="btn btn-green" onclick="goStep(7)">Finish setup →</button></div>
+  </div>
+
+  <!-- Step 7: Done -->
+  <div class="panel" id="step7">
+    <div class="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2>Your workspace is ready!</h2>
+      <p>TechCo Nepal Pvt. Ltd. has been successfully onboarded on Mercury Payroll. Your 30-day free trial starts today — no credit card needed.</p>
+      <div class="quick-actions">
+        <div class="qa"><div class="qa-icon">👥</div><div class="qa-label">Add employees</div></div>
+        <div class="qa"><div class="qa-icon">📅</div><div class="qa-label">Import attendance</div></div>
+        <div class="qa"><div class="qa-icon">💰</div><div class="qa-label">Run first payroll</div></div>
+      </div>
+      <button class="btn btn-green" style="padding:12px 32px;font-size:14px">Go to Dashboard →</button>
+      <div style="margin-top:16px;font-size:12px;color:var(--text3)">A welcome email has been sent to your admin address with login instructions.</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+var cur = 1;
+function goStep(n) {
+  document.getElementById('step'+cur).classList.remove('active');
+  document.getElementById('os'+cur).classList.remove('active');
+  for (var i = 1; i <= 7; i++) {
+    var on = document.getElementById('on'+i);
+    var os = document.getElementById('os'+i);
+    if (i < n) {
+      on.className = 'os-num done';
+      on.textContent = '✓';
+      os.classList.add('done');
+      os.classList.remove('active');
+    } else if (i === n) {
+      on.className = 'os-num active';
+      on.textContent = i === 7 ? '✓' : i;
+      os.classList.add('active');
+      os.classList.remove('done');
+    } else {
+      on.className = 'os-num pending';
+      on.textContent = i === 7 ? '✓' : i;
+      os.classList.remove('active', 'done');
+    }
+  }
+  cur = n;
+  document.getElementById('step'+n).classList.add('active');
+  document.getElementById('prog-fill').style.width = Math.round((n / 7) * 100) + '%';
+  document.getElementById('prog-label').textContent = 'Step ' + n + ' of 7';
+  window.scrollTo(0, 0);
+}
+function selectPlan(p) {
+  ['starter','pro','ent'].forEach(function(x) {
+    document.getElementById('plan-'+x).classList.remove('selected');
+  });
+  document.getElementById('plan-'+p).classList.add('selected');
+}
+function addDept() {
+  var inp = document.getElementById('new-dept');
+  if (!inp.value.trim()) return;
+  var chip = document.createElement('div');
+  chip.className = 'dept-chip';
+  chip.innerHTML = '<span>' + inp.value.trim() + '</span><button onclick="removeDept(this)">×</button>';
+  document.getElementById('dept-grid').appendChild(chip);
+  inp.value = '';
+}
+function removeDept(btn) {
+  btn.closest('.dept-chip').remove();
+}
+</script>
+</body>
+</html>
